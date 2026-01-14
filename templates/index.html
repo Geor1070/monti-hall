@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Парадокс Монти Холла - Симулятор</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-door-closed"></i> Парадокс Монти Холла</h1>
+            <p class="subtitle">Интерактивный симулятор и анализ знаменитой вероятностной задачи</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="simulations">Количество симуляций:</label>
+                <input type="range" id="simulations" min="100" max="100000" value="10000" step="100">
+                <span id="simulation-value">10,000</span>
+                <button id="run-simulation" class="btn-primary">
+                    <i class="fas fa-play"></i> Запустить симуляцию
+                </button>
+            </div>
+            <div class="control-group">
+                <button id="load-wiki" class="btn-secondary">
+                    <i class="fas fa-wikipedia-w"></i> Загрузить информацию из Википедии
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Выполняется симуляция...</p>
+        </div>
+
+        <div class="results-section" id="results-section" style="display: none;">
+            <h2><i class="fas fa-chart-line"></i> Результаты симуляции</h2>
+            
+            <div class="statistics">
+                <div class="stat-card">
+                    <h3>Смена двери</h3>
+                    <div class="stat-value" id="switch-win-rate">0%</div>
+                    <p>Побед: <span id="switch-wins">0</span> из <span id="total-simulations">0</span></p>
+                </div>
+                <div class="stat-card">
+                    <h3>Без смены двери</h3>
+                    <div class="stat-value" id="no-switch-win-rate">0%</div>
+                    <p>Побед: <span id="no-switch-wins">0</span> из <span id="total-simulations2">0</span></p>
+                </div>
+                <div class="stat-card">
+                    <h3>Улучшение</h3>
+                    <div class="stat-value improvement" id="improvement">0%</div>
+                    <p>При смене двери выигрываете на <span id="improvement-value">0%</span> чаще</p>
+                </div>
+            </div>
+
+            <div class="charts">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> Сравнение стратегий</h3>
+                    <img id="comparison-chart" src="" alt="Сравнение стратегий" class="chart-img">
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-line"></i> Сходимость вероятности</h3>
+                    <img id="convergence-chart" src="" alt="Сходимость вероятности" class="chart-img">
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-pie"></i> Распределение исходов</h3>
+                    <img id="distribution-chart" src="" alt="Распределение исходов" class="chart-img">
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-section" id="explanation-section">
+            <h2><i class="fas fa-lightbulb"></i> Объяснение парадокса</h2>
+            <div class="explanation-content" id="explanation-content">
+                <p>Нажмите "Запустить симуляцию" для получения результатов и объяснения.</p>
+            </div>
+        </div>
+
+        <div class="wiki-section" id="wiki-section" style="display: none;">
+            <h2><i class="fas fa-info-circle"></i> Информация из Википедии</h2>
+            <div class="wiki-content" id="wiki-content">
+                <!-- Сюда будет загружена информация из Википедии -->
+            </div>
+        </div>
+
+        <div class="simulation-details">
+            <h2><i class="fas fa-cogs"></i> Как работает симуляция</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Инициализация</h3>
+                        <p>Компьютер случайным образом размещает автомобиль за одной из трёх дверей</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Выбор игрока</h3>
+                        <p>Игрок выбирает одну из трёх дверей (случайный выбор в симуляции)</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Действие ведущего</h3>
+                        <p>Ведущий открывает одну из оставшихся дверей с козой</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Решение игрока</h3>
+                        <p>Игрок решает, менять ли свой первоначальный выбор</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3>Определение результата</h3>
+                        <p>Процесс повторяется тысячи раз для статистической значимости</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Проект по моделированию парадокса Монти Холла</p>
+            <p>Создано с использованием Python, Flask, Matplotlib и BeautifulSoup</p>
+        </footer>
+    </div>
+
+    <script>
+        // Элементы интерфейса
+        const simulationsSlider = document.getElementById('simulations');
+        const simulationValue = document.getElementById('simulation-value');
+        const runButton = document.getElementById('run-simulation');
+        const loadWikiButton = document.getElementById('load-wiki');
+        const loadingElement = document.getElementById('loading');
+        const resultsSection = document.getElementById('results-section');
+        const wikiSection = document.getElementById('wiki-section');
+        const wikiContent = document.getElementById('wiki-content');
+        const explanationContent = document.getElementById('explanation-content');
+
+        // Обновление отображаемого значения слайдера
+        simulationsSlider.addEventListener('input', function() {
+            simulationValue.textContent = parseInt(this.value).toLocaleString('ru-RU');
+        });
+
+        // Запуск симуляции
+        runButton.addEventListener('click', async function() {
+            const numSimulations = parseInt(simulationsSlider.value);
+            
+            // Показываем индикатор загрузки
+            loadingElement.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            try {
+                const response = await fetch('/run_simulation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ simulations: numSimulations })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Обновляем статистику
+                    document.getElementById('switch-win-rate').textContent = 
+                        data.stats.switch_win_rate.toFixed(1) + '%';
+                    document.getElementById('no-switch-win-rate').textContent = 
+                        data.stats.no_switch_win_rate.toFixed(1) + '%';
+                    document.getElementById('improvement').textContent = 
+                        data.stats.improvement.toFixed(1) + '%';
+                    document.getElementById('improvement-value').textContent = 
+                        data.stats.improvement.toFixed(1) + '%';
+                    
+                    document.getElementById('switch-wins').textContent = 
+                        data.stats.switch_wins.toLocaleString('ru-RU');
+                    document.getElementById('no-switch-wins').textContent = 
+                        data.stats.no_switch_wins.toLocaleString('ru-RU');
+                    document.getElementById('total-simulations').textContent = 
+                        data.stats.total_simulations.toLocaleString('ru-RU');
+                    document.getElementById('total-simulations2').textContent = 
+                        data.stats.total_simulations.toLocaleString('ru-RU');
+                    
+                    // Обновляем графики
+                    document.getElementById('comparison-chart').src = 
+                        'data:image/png;base64,' + data.figures.comparison;
+                    document.getElementById('convergence-chart').src = 
+                        'data:image/png;base64,' + data.figures.convergence;
+                    document.getElementById('distribution-chart').src = 
+                        'data:image/png;base64,' + data.figures.distribution;
+                    
+                    // Обновляем объяснение
+                    explanationContent.innerHTML = `
+                        <p><strong>Результаты подтверждают парадокс Монти Холла:</strong></p>
+                        <ul>
+                            <li>При смене двери вы выигрываете примерно в <strong>${data.stats.switch_win_rate.toFixed(1)}%</strong> случаев</li>
+                            <li>Без смены двери вы выигрываете примерно в <strong>${data.stats.no_switch_win_rate.toFixed(1)}%</strong> случаев</li>
+                            <li>Смена двери увеличивает шансы на победу на <strong>${data.stats.improvement.toFixed(1)}%</strong></li>
+                        </ul>
+                        <p>${data.stats.explanation}</p>
+                        <p><strong>Математическое объяснение:</strong> Когда вы первоначально выбираете дверь, 
+                        у вас есть 1/3 шанс выбрать автомобиль и 2/3 шанс выбрать козу. 
+                        Когда ведущий открывает дверь с козой, если вы изначально выбрали козу (вероятность 2/3), 
+                        то смена двери гарантированно приведёт вас к автомобилю.</p>
+                    `;
+                    
+                    // Показываем результаты
+                    resultsSection.style.display = 'block';
+                    
+                } else {
+                    alert('Ошибка: ' + data.error);
+                }
+                
+            } catch (error) {
+                alert('Ошибка соединения: ' + error.message);
+            } finally {
+                // Скрываем индикатор загрузки
+                loadingElement.style.display = 'none';
+            }
+        });
+
+        // Загрузка информации из Википедии
+        loadWikiButton.addEventListener('click', async function() {
+            try {
+                const response = await fetch('/get_wiki_info');
+                const data = await response.json();
+                
+                if (data.success) {
+                    wikiContent.innerHTML = data.info;
+                    wikiSection.style.display = 'block';
+                    
+                    // Плавная прокрутка к разделу
+                    wikiSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Ошибка при загрузке информации: ' + data.error);
+                }
+                
+            } catch (error) {
+                alert('Ошибка соединения: ' + error.message);
+            }
+        });
+
+        // Запуск начальной симуляции при загрузке страницы
+        window.addEventListener('load', function() {
+            runButton.click();
+        });
+    </script>
+</body>
+</html>
